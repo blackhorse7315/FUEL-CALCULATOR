@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Fuel Calculator</title>
+    <!-- Load Tailwind CSS via CDN for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a1e2e;
+        }
+        
+        /* Remove up/down arrows on number inputs */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        .input-glow-blue:focus {
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+            border-color: #3b82f6;
+        }
+
+        .input-glow-green:focus {
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+            border-color: #10b981;
+            background-color: #ffffff;
+        }
+
+        /* Result card animation */
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col items-center py-10 px-4 relative">
+
+    <!-- Header Section -->
+    <header class="text-center mb-8 w-full max-w-md">
+        <h1 class="text-4xl font-bold mb-2 leading-tight">Flight Fuel<br>Calculator</h1>
+        <p class="text-slate-400 font-medium text-sm">SkyOps Solution</p>
+    </header>
+
+    <!-- Main Calculator Card -->
+    <main class="w-full max-w-md flex flex-col gap-6 mb-8">
+        
+        <section class="bg-white rounded-[2rem] p-6 shadow-xl w-full text-slate-800">
+            <!-- Card Header -->
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-14 h-14 bg-blue-500 rounded-2xl flex items-center justify-center text-white shadow-md flex-shrink-0">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <circle cx="12" cy="12" r="4" fill="currentColor"></circle>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold leading-tight">Fuel Required<br>Calculation</h2>
+                    <p class="text-xs text-slate-500 mt-1">Calculate or enter fuel manually</p>
+                </div>
+            </div>
+
+            <!-- Input Form -->
+            <div class="space-y-4">
+                
+                <!-- Unit Selector -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Select Unit</label>
+                    <div class="flex gap-2 h-16">
+                        <button class="unit-btn flex-1 rounded-xl flex flex-col items-center justify-center transition-all border-2 border-slate-100 bg-white text-slate-500 hover:border-slate-200" data-unit="L">
+                            <span class="text-[10px] font-semibold mb-1">Liters</span>
+                            <span class="text-lg font-bold text-slate-800">L</span>
+                        </button>
+                        <button class="unit-btn flex-1 rounded-xl flex flex-col items-center justify-center transition-all border border-transparent bg-gradient-to-br from-blue-400 to-blue-600 text-white shadow-md" data-unit="kg">
+                            <span class="text-[10px] font-semibold opacity-90 mb-1">Kilograms</span>
+                            <span class="text-lg font-bold">kg</span>
+                        </button>
+                        <button class="unit-btn flex-1 rounded-xl flex flex-col items-center justify-center transition-all border-2 border-slate-100 bg-white text-slate-500 hover:border-slate-200" data-unit="lbs">
+                            <span class="text-[10px] font-semibold mb-1">Pounds</span>
+                            <span class="text-lg font-bold text-slate-800">lbs</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Plan & Remain Inputs -->
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <div>
+                        <label for="planFuel" class="block text-xs font-bold text-slate-700 mb-1 flex justify-between">
+                            <span>Plan Fuel</span>
+                            <span class="text-blue-600 unit-label">kg</span>
+                        </label>
+                        <input type="number" id="planFuel" class="input-glow-blue w-full border-2 border-slate-200 rounded-xl p-3 outline-none transition-colors text-slate-800 text-sm" placeholder="0">
+                    </div>
+                    
+                    <div>
+                        <label for="remainFuel" class="block text-xs font-bold text-slate-700 mb-1 flex justify-between">
+                            <span>Remaining</span>
+                            <span class="text-blue-600 unit-label">kg</span>
+                        </label>
+                        <input type="number" id="remainFuel" class="input-glow-blue w-full border-2 border-slate-200 rounded-xl p-3 outline-none transition-colors text-slate-800 text-sm" placeholder="0">
+                    </div>
+                </div>
+
+                <!-- Editable Fuel Required -->
+                <div class="pt-2">
+                    <label for="reqFuel" class="block text-sm font-bold text-slate-700 mb-1 flex justify-between">
+                        <span>Fuel Required (Auto / Manual)</span>
+                        <span class="text-blue-600 unit-label font-bold">kg</span>
+                    </label>
+                    <input type="number" id="reqFuel" class="input-glow-green w-full border-2 border-green-200 bg-green-50 text-green-700 font-bold text-center rounded-xl p-4 outline-none text-xl transition-all placeholder-green-300" placeholder="0">
+                </div>
+
+                <!-- Calculate Button -->
+                <button id="calcBtn" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-bold py-4 rounded-xl transition-all shadow-md mt-4">
+                    Calculate & Convert
+                </button>
+            </div>
+
+            <!-- Conversion Results Container (Hidden by default) -->
+            <div id="conversionResults" class="hidden mt-6 pt-5 border-t-2 border-dashed border-slate-200 fade-in">
+                <h3 class="text-sm font-bold text-slate-700 mb-3 text-center">Conversion Results</h3>
+                
+                <!-- Dynamic 3-Column Grid -->
+                <div id="resultsGrid" class="grid grid-cols-3 gap-2">
+                    <!-- Boxes will be injected here by JavaScript -->
+                </div>
+                
+                <p class="text-[10px] text-slate-400 text-center mt-4">*Calculation uses standard aviation fuel density (0.8 kg/L)</p>
+            </div>
+        </section>
+        
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center text-slate-400 text-xs mt-auto w-full max-w-md pb-4">
+        © 2026 SkyOps Solution - Professional Aviation Solutions
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- Elements ---
+            const unitBtns = document.querySelectorAll('.unit-btn');
+            const unitLabels = document.querySelectorAll('.unit-label');
+            
+            const planInput = document.getElementById('planFuel');
+            const remainInput = document.getElementById('remainFuel');
+            const reqInput = document.getElementById('reqFuel');
+            
+            const calcBtn = document.getElementById('calcBtn');
+            const conversionResults = document.getElementById('conversionResults');
+            const resultsGrid = document.getElementById('resultsGrid');
+
+            // States
+            let selectedUnit = 'kg'; // Default unit
+            let isManualReq = false; // Flag to track if user typed manually in 'Fuel Required'
+
+            // --- Function: Update Unit Selection UI ---
+            const setActiveUnit = (unit) => {
+                selectedUnit = unit;
+                unitBtns.forEach(b => {
+                    if (b.getAttribute('data-unit') === unit) {
+                        b.className = 'unit-btn flex-1 rounded-xl flex flex-col items-center justify-center transition-all border border-transparent bg-gradient-to-br from-blue-400 to-blue-600 text-white shadow-md';
+                        b.querySelector('span:last-child').classList.remove('text-slate-800');
+                    } else {
+                        b.className = 'unit-btn flex-1 rounded-xl flex flex-col items-center justify-center transition-all border-2 border-slate-100 bg-white text-slate-500 hover:border-slate-200';
+                        b.querySelector('span:last-child').classList.add('text-slate-800');
+                    }
+                });
+                
+                // Update text labels across inputs
+                unitLabels.forEach(lbl => lbl.textContent = unit);
+                
+                // Hide results if unit changes to prevent confusing old data
+                conversionResults.classList.add('hidden');
+            };
+
+            unitBtns.forEach(btn => btn.addEventListener('click', () => setActiveUnit(btn.getAttribute('data-unit'))));
+
+            // --- Input Event Listeners (Smart Auto/Manual Detection) ---
+            
+            // If user types in Plan or Remain, we assume they want Auto-Calculation
+            const resetToAutoMode = () => {
+                isManualReq = false;
+                reqInput.classList.remove('border-purple-300', 'bg-purple-50', 'text-purple-700');
+                reqInput.classList.add('border-green-200', 'bg-green-50', 'text-green-700');
+            };
+            planInput.addEventListener('input', resetToAutoMode);
+            remainInput.addEventListener('input', resetToAutoMode);
+
+            // If user types directly in Fuel Required, we switch to Manual Mode
+            reqInput.addEventListener('input', () => {
+                isManualReq = true;
+                // Optional: Clear Plan and Remain so user knows they are overriding it
+                planInput.value = '';
+                remainInput.value = '';
+                
+                // Change color slightly to indicate manual override mode
+                reqInput.classList.remove('border-green-200', 'bg-green-50', 'text-green-700');
+                reqInput.classList.add('border-purple-300', 'bg-purple-50', 'text-purple-700');
+            });
+
+
+            // --- Core Function: Render 3 Conversion Boxes ---
+            const renderConversions = (amount, unit) => {
+                const FUEL_DENSITY = 0.8; 
+                const LBS_PER_KG = 2.20462;
+                const LITERS_PER_DRUM = 200;
+
+                let liters = 0, kg = 0, lbs = 0, drums = 0;
+
+                // 1. Convert to all units
+                if (unit === 'L') { 
+                    liters = amount; 
+                    kg = amount * FUEL_DENSITY; 
+                    lbs = kg * LBS_PER_KG; 
+                }
+                else if (unit === 'kg') { 
+                    kg = amount; 
+                    liters = amount / FUEL_DENSITY; 
+                    lbs = kg * LBS_PER_KG; 
+                }
+                else if (unit === 'lbs') { 
+                    lbs = amount; 
+                    kg = amount / LBS_PER_KG; 
+                    liters = kg / FUEL_DENSITY; 
+                }
+                drums = liters / LITERS_PER_DRUM;
+
+                const formatNumber = (num) => num.toLocaleString('en-US', { maximumFractionDigits: 2 });
+                let html = '';
+                
+                // 2. Generate HTML (Skipping the unit that is currently selected)
+                if (unit !== 'L') {
+                    html += `
+                    <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 flex flex-col items-center justify-center text-center">
+                        <span class="text-[10px] text-blue-600 font-semibold mb-1">Liters (L)</span>
+                        <span class="text-sm font-bold text-slate-800">${formatNumber(liters)}</span>
+                    </div>`;
+                }
+                if (unit !== 'kg') {
+                    html += `
+                    <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-3 flex flex-col items-center justify-center text-center">
+                        <span class="text-[10px] text-indigo-600 font-semibold mb-1">Kilograms (kg)</span>
+                        <span class="text-sm font-bold text-slate-800">${formatNumber(kg)}</span>
+                    </div>`;
+                }
+                if (unit !== 'lbs') {
+                    html += `
+                    <div class="bg-purple-50 border border-purple-100 rounded-xl p-3 flex flex-col items-center justify-center text-center">
+                        <span class="text-[10px] text-purple-600 font-semibold mb-1">Pounds (lbs)</span>
+                        <span class="text-sm font-bold text-slate-800">${formatNumber(lbs)}</span>
+                    </div>`;
+                }
+                
+                // Always add drums as the final box
+                html += `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center text-center">
+                    <span class="text-[10px] text-slate-600 font-semibold mb-1">Drums (200L)</span>
+                    <span class="text-sm font-bold text-slate-800">${formatNumber(drums)}</span>
+                </div>`;
+
+                // 3. Inject to grid and show
+                resultsGrid.innerHTML = html;
+                conversionResults.classList.remove('hidden');
+            };
+
+
+            // --- Button Click Logic ---
+            calcBtn.addEventListener('click', () => {
+                let requiredFuel = 0;
+
+                if (!isManualReq) {
+                    // Auto Mode: Calculate Plan - Remain
+                    const planValue = parseFloat(planInput.value) || 0;
+                    const remainValue = parseFloat(remainInput.value) || 0;
+                    
+                    requiredFuel = planValue - remainValue;
+                    if (requiredFuel < 0) requiredFuel = 0;
+
+                    // Update UI field
+                    reqInput.value = Number(requiredFuel.toFixed(2));
+                } else {
+                    // Manual Mode: Just take whatever user typed
+                    requiredFuel = parseFloat(reqInput.value);
+                    if(isNaN(requiredFuel)) requiredFuel = 0;
+                }
+
+                // Add simple glow animation to show calculation happened
+                reqInput.classList.add('bg-white');
+                setTimeout(() => reqInput.classList.remove('bg-white'), 200);
+
+                // Run the conversion and show results
+                renderConversions(requiredFuel, selectedUnit);
+            });
+
+        });
+    </script>
+</body>
+</html>
